@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>ScrapeFlow - Scraper Tool</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#4f46e5",
+                        "primary": "#3525cd",
+                        "outline": "#777587",
+                        "surface-dim": "#cbdbf5",
+                        "on-secondary-fixed": "#131b2e",
+                        "surface-container-high": "#dce9ff",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed-variant": "#3f465c",
+                        "outline-variant": "#c7c4d8",
+                        "error": "#ba1a1a",
+                        "on-primary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-fixed": "#e2dfff",
+                        "on-surface-variant": "#464555",
+                        "tertiary-container": "#006e4b",
+                        "secondary-fixed": "#dae2fd",
+                        "inverse-on-surface": "#eaf1ff",
+                        "surface-tint": "#4d44e3",
+                        "on-secondary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-secondary-container": "#5c647a",
+                        "surface-variant": "#d3e4fe",
+                        "on-primary-container": "#dad7ff",
+                        "inverse-primary": "#c3c0ff",
+                        "on-error": "#ffffff",
+                        "surface-container-low": "#eff4ff",
+                        "tertiary-fixed": "#6ffbbe",
+                        "primary-fixed-dim": "#c3c0ff",
+                        "surface-container-highest": "#d3e4fe",
+                        "secondary-fixed-dim": "#bec6e0",
+                        "secondary": "#565e74",
+                        "on-tertiary-container": "#67f4b7",
+                        "on-background": "#0b1c30",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "on-primary-fixed": "#0f0069",
+                        "surface": "#f8f9ff",
+                        "on-primary-fixed-variant": "#3323cc",
+                        "surface-bright": "#f8f9ff",
+                        "on-tertiary-fixed": "#002113",
+                        "secondary-container": "#dae2fd",
+                        "background": "#f8f9ff",
+                        "surface-container": "#e5eeff",
+                        "tertiary": "#005338",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "on-surface": "#0b1c30",
+                        "inverse-surface": "#213145"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xs": "0.25rem",
+                        "baseline": "4px",
+                        "sidebar-width": "260px",
+                        "gutter": "1.5rem",
+                        "xl": "2rem",
+                        "md": "1rem",
+                        "lg": "1.5rem",
+                        "sm": "0.5rem"
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #e2e8f0; color: #1e293b; font-weight: 600; padding: 8px 12px; text-align: left; position: sticky; top: 0; z-index: 10; }
+        td { padding: 8px 12px; border-bottom: 1px solid #334155; color: #cbd5e1; }
+        tr:hover td { background: rgba(255, 255, 255, 0.05); }
+    </style>
+</head>
+<body class="bg-background font-body-md text-body-md text-on-surface antialiased min-h-screen flex">
+    
+    <div id="sidebar-container"></div>
+
+    <div class="flex-1 flex flex-col md:ml-[260px] min-h-screen">
+        
+        <div id="header-container"></div>
+
+        <!-- SCRAPER TOOL VIEW -->
+        <main id="scraper-view" class="flex-1 p-4 md:p-[1.5rem] grid grid-cols-1 xl:grid-cols-12 gap-[1.5rem] items-start max-w-[1600px] mx-auto w-full tab-content active">
+            
+            <!-- Config Column -->
+            <div class="xl:col-span-4 flex flex-col gap-6">
+                <div class="bg-surface rounded-xl border border-outline-variant p-6 shadow-sm">
+                    <h2 class="text-lg font-semibold mb-6 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">settings_input_component</span> Task Configuration
+                    </h2>
+                    <form class="space-y-5" onsubmit="event.preventDefault();">
+                        
+                        <!-- Data Source Selection -->
+                        <div>
+                            <label class="block text-sm font-medium text-on-surface mb-3">Data Source</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="cursor-pointer">
+                                    <input checked class="peer sr-only" name="source" type="radio" value="maps"/>
+                                    <div class="p-3 border border-outline-variant rounded-lg text-center hover:bg-surface-container-low peer-checked:border-primary peer-checked:bg-primary/5 transition-all">
+                                        <span class="material-symbols-outlined text-secondary mb-1">map</span>
+                                        <div class="text-xs font-medium">Google Maps</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input class="peer sr-only" name="source" type="radio" value="wa"/>
+                                    <div class="p-3 border border-outline-variant rounded-lg text-center hover:bg-surface-container-low peer-checked:border-primary peer-checked:bg-primary/5 transition-all">
+                                        <span class="material-symbols-outlined text-secondary mb-1">groups</span>
+                                        <div class="text-xs font-medium">WA Group</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input class="peer sr-only" name="source" type="radio" value="cf"/>
+                                    <div class="p-3 border border-outline-variant rounded-lg text-center hover:bg-surface-container-low peer-checked:border-primary peer-checked:bg-primary/5 transition-all">
+                                        <span class="material-symbols-outlined text-secondary mb-1">search</span>
+                                        <div class="text-xs font-medium">Contact Finder</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Maps Inputs -->
+                        <div id="maps-inputs" class="space-y-5">
+                            <div>
+                                <label class="block text-sm font-medium mb-1" for="keywords">Keywords</label>
+                                <input id="keywords" class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2 text-sm focus:border-primary focus:ring-2 outline-none" placeholder="e.g. Bengkel" type="text" value="Bengkel"/>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1" for="cities">Cities</label>
+                                <div class="relative">
+                                    <span class="material-symbols-outlined absolute left-3 top-2.5 text-on-surface-variant/60 text-sm">location_on</span>
+                                    <input id="cities" class="w-full bg-surface border border-outline-variant rounded-lg pl-9 pr-4 py-2 text-sm focus:border-primary focus:ring-2 outline-none" placeholder="e.g. Pontianak" type="text" value="Pontianak"/>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1" for="amount">Result Limit</label>
+                                <input id="amount" class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2 text-sm focus:border-primary focus:ring-2 outline-none" type="number" value="500" min="1"/>
+                            </div>
+                        </div>
+
+                        <!-- WA Inputs -->
+                        <div id="wa-inputs" class="space-y-5 hidden">
+                            <!-- WhatsApp Connection Status & QR -->
+                            <div class="p-4 bg-surface-container-low rounded-lg border border-outline-variant flex flex-col items-center">
+                                <div id="wa-connection-status" class="font-medium mb-3 text-on-surface-variant">Status: Disconnected</div>
+                                <div id="wa-qr-container" class="hidden bg-white p-4 rounded-xl shadow-sm mb-4 text-center">
+                                    <img id="wa-qr-img" src="" alt="QR Code" class="w-48 h-48 mx-auto">
+                                    <div class="text-xs mt-2 font-medium text-black">Scan with WhatsApp</div>
+                                </div>
+                                <div class="flex gap-2 w-full">
+                                    <button id="wa-connect-btn" class="flex-1 bg-primary text-white py-2 rounded font-medium shadow-sm text-sm" type="button">Connect WhatsApp</button>
+                                    <button id="wa-disconnect-btn" class="hidden flex-1 bg-error text-white py-2 rounded font-medium shadow-sm text-sm" type="button">Disconnect</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Group Selection -->
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Select Group</label>
+                                <input type="text" id="wa-group-search" placeholder="🔍 Search group name..." class="w-full mb-2 bg-surface border border-outline-variant rounded-lg px-4 py-2 text-sm focus:border-primary focus:ring-2 outline-none" disabled>
+                                <select id="wa-group-select" class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2 text-sm focus:border-primary outline-none" disabled>
+                                    <option value="">-- Connect first --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- CF Inputs -->
+                        <div id="cf-inputs" class="space-y-5 hidden">
+                            <div>
+                                <label class="block text-sm font-medium mb-1" for="cf-urls">Input URLs (one per line)</label>
+                                <textarea id="cf-urls" class="w-full bg-surface border rounded-lg px-4 py-2 text-sm focus:border-primary outline-none" rows="6" placeholder="https://example.com&#10;https://abcmotor.com"></textarea>
+                            </div>
+                            <div class="text-center font-bold text-sm text-on-surface-variant">OR</div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1" for="cf-keyword">Search by Keyword & City</label>
+                                <input id="cf-keyword" type="text" class="w-full bg-surface border rounded-lg px-4 py-2 text-sm focus:border-primary outline-none" placeholder="e.g. Bengkel Mobil Pontianak">
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="pt-2">
+                            <div id="maps-actions" class="flex gap-2">
+                                <button id="start-btn" class="flex-1 bg-primary hover:bg-primary-fixed-variant text-white font-medium py-3 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50" type="button">
+                                    <span class="material-symbols-outlined text-sm">play_arrow</span> Start Maps Scrape
+                                </button>
+                                <button id="stop-btn" class="bg-error hover:bg-red-700 text-white font-medium px-4 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50" type="button" disabled>
+                                    <span class="material-symbols-outlined text-sm">stop</span> Stop
+                                </button>
+                            </div>
+                            <div id="wa-actions" class="hidden flex gap-2">
+                                <button id="wa-scrape-btn" class="flex-1 bg-primary hover:bg-primary-fixed-variant text-white font-medium py-3 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50" type="button" disabled>
+                                    <span class="material-symbols-outlined text-sm">play_arrow</span> Scrape WA Group
+                                </button>
+                            </div>
+                            <div id="cf-actions" class="hidden flex gap-2">
+                                <button id="cf-start-btn" class="flex-1 bg-tertiary-container hover:bg-tertiary text-white font-medium py-3 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50" type="button">
+                                    <span class="material-symbols-outlined text-sm">play_arrow</span> Find Contacts
+                                </button>
+                                <button id="cf-stop-btn" class="bg-error hover:bg-red-700 text-white font-medium px-4 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50" type="button" disabled>
+                                    <span class="material-symbols-outlined text-sm">stop</span> Stop
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Export Section -->
+                <div class="bg-surface rounded-xl border border-outline-variant p-6 shadow-sm">
+                    <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">download</span> Export Data
+                    </h2>
+                    
+                    <div id="maps-export-btns">
+                        <div class="grid grid-cols-3 gap-2 mb-3">
+                            <button id="export-excel" class="text-xs py-2 border border-outline-variant rounded hover:bg-surface-container-low disabled:opacity-50" disabled>Excel</button>
+                            <button id="export-csv" class="text-xs py-2 border border-outline-variant rounded hover:bg-surface-container-low disabled:opacity-50" disabled>CSV</button>
+                            <button id="export-json" class="text-xs py-2 border border-outline-variant rounded hover:bg-surface-container-low disabled:opacity-50" disabled>JSON</button>
+                        </div>
+                        <button id="save-db" class="w-full bg-[#28a745] hover:bg-green-600 text-white font-medium py-2 rounded-lg mb-2 disabled:opacity-50" disabled>Save Maps to DB</button>
+                        <button id="view-db-maps" class="w-full bg-surface-container-high text-on-surface font-medium py-2 border rounded-lg">View Maps DB</button>
+                    </div>
+
+                    <div id="wa-export-btns" class="hidden">
+                        <div class="grid grid-cols-3 gap-2 mb-3">
+                            <button id="wa-export-excel" class="text-xs py-2 border border-outline-variant rounded hover:bg-surface-container-low disabled:opacity-50" disabled>Excel</button>
+                            <button id="wa-export-csv" class="text-xs py-2 border border-outline-variant rounded hover:bg-surface-container-low disabled:opacity-50" disabled>CSV</button>
+                            <button id="wa-export-json" class="text-xs py-2 border border-outline-variant rounded hover:bg-surface-container-low disabled:opacity-50" disabled>JSON</button>
+                        </div>
+                        <button id="wa-save-db" class="w-full bg-[#28a745] hover:bg-green-600 text-white font-medium py-2 rounded-lg mb-2 disabled:opacity-50" disabled>Save WA to DB</button>
+                        <button id="view-db-whatsapp" class="w-full bg-surface-container-high text-on-surface font-medium py-2 border rounded-lg">View WA DB</button>
+                    </div>
+
+                    <div id="cf-export-btns" class="hidden">
+                        <div class="grid grid-cols-3 gap-2 mb-3">
+                            <button id="cf-export-excel" class="text-xs py-2 border rounded hover:bg-surface-container-low disabled:opacity-50" disabled>Excel</button>
+                            <button id="cf-export-csv" class="text-xs py-2 border rounded hover:bg-surface-container-low disabled:opacity-50" disabled>CSV</button>
+                            <button id="cf-export-json" class="text-xs py-2 border rounded hover:bg-surface-container-low disabled:opacity-50" disabled>JSON</button>
+                        </div>
+                        <button id="cf-save-db" class="w-full bg-[#28a745] hover:bg-green-600 text-white font-medium py-2 rounded-lg mb-2 disabled:opacity-50" disabled>Save to DB</button>
+                        <button id="view-db-contact" class="w-full bg-surface-container-high text-on-surface font-medium py-2 border rounded-lg">View CF DB</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Execution Column -->
+            <div class="xl:col-span-8 flex flex-col gap-6 h-full">
+                <!-- Status Panel -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-surface rounded-xl border border-outline-variant p-4 shadow-sm relative overflow-hidden">
+                        <div class="flex items-center gap-4 relative z-10">
+                            <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-primary">schedule</span>
+                            </div>
+                            <div>
+                                <p class="text-xs font-medium uppercase tracking-wider">Status</p>
+                                <div class="flex items-center gap-2 mt-0.5">
+                                    <span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim animate-pulse"></span>
+                                    <p id="status-text" class="text-lg font-semibold">Ready</p>
+                                    <p id="wa-status-text" class="text-lg font-semibold hidden">Ready</p>
+                                    <p id="cf-status-text" class="text-lg font-semibold hidden">Ready</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-0 left-0 h-1 bg-surface-variant w-full">
+                            <div id="progress-bar" class="h-full bg-primary transition-all duration-300" style="width: 0%;"></div>
+                            <div id="cf-progress-bar" class="h-full bg-tertiary transition-all duration-300 hidden" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                    <div class="bg-surface rounded-xl border p-4 shadow-sm flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-secondary">data_object</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-medium uppercase tracking-wider">Records Found</p>
+                            <p id="total-count" class="text-lg font-semibold mt-0.5">0</p>
+                            <p id="wa-result-count" class="text-lg font-semibold mt-0.5 hidden">0</p>
+                            <p id="cf-total-count" class="text-lg font-semibold mt-0.5 hidden">0</p>
+                        </div>
+                    </div>
+                    <div class="bg-surface rounded-xl border p-4 shadow-sm flex flex-col justify-center">
+                        <p class="text-xs font-medium uppercase tracking-wider mb-1">Current Action <span id="progress-percentage" class="float-right font-bold text-primary">0%</span><span id="cf-progress-percentage" class="float-right font-bold text-tertiary hidden">0%</span></p>
+                        <p id="current-action" class="text-sm font-semibold truncate">Waiting for start...</p>
+                        <p id="cf-current-action" class="text-sm font-semibold truncate hidden">Waiting...</p>
+                    </div>
+                </div>
+
+                <!-- Live Stream Bento Box -->
+                <div class="bg-surface rounded-xl border shadow-sm flex flex-col h-[650px] overflow-hidden">
+                    <div class="p-4 border-b flex justify-between items-center bg-surface-bright">
+                        <h3 class="text-sm font-semibold flex items-center gap-2">
+                            <span class="material-symbols-outlined text-secondary text-sm">table_chart</span>
+                            Extracted Data Stream
+                        </h3>
+                    </div>
+                    
+                    <div id="maps-table-wrapper" class="flex-1 bg-[#1E293B] text-[#E2E8F0] text-[13px] overflow-y-auto custom-scrollbar relative">
+                        <table id="results-table" class="w-full text-left">
+                            <thead class="bg-[#0F172A] text-gray-400 sticky top-0 z-10 shadow-md">
+                                <tr>
+                                    <th>Name</th><th>Rating</th><th>Phone</th><th>Category</th><th>Address</th><th>Website</th><th>Email</th><th>GPS</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div id="wa-table-wrapper" class="flex-1 bg-[#1E293B] text-[#E2E8F0] text-[13px] overflow-y-auto custom-scrollbar relative hidden">
+                        <table id="wa-results-table" class="w-full text-left">
+                            <thead class="bg-[#0F172A] text-gray-400 sticky top-0 z-10 shadow-md">
+                                <tr>
+                                    <th>#</th><th>JID</th><th>Admin?</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div id="cf-table-wrapper" class="flex-1 bg-[#1E293B] text-[#E2E8F0] text-[13px] overflow-y-auto custom-scrollbar relative hidden">
+                        <table id="cf-results-table" class="w-full text-left">
+                            <thead class="bg-[#0F172A] text-gray-400 sticky top-0 z-10 shadow-md">
+                                <tr><th>Website</th><th>Email</th><th>Phone</th><th>Socials</th><th>Address</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- WA VIEW -->
+        <main id="wa-view" class="flex-1 flex flex-col tab-content hidden">
+            <div class="bg-surface p-2 border-b flex gap-2">
+                <button class="px-4 py-2 text-sm font-medium rounded-md bg-primary text-white wa-tab-btn active" data-target="wa-broadcast-view">Broadcast</button>
+                <button class="px-4 py-2 text-sm font-medium rounded-md text-on-surface-variant hover:bg-surface-container-low wa-tab-btn" data-target="wa-inbox-view">Inbox</button>
+            </div>
+            
+            <div class="flex-1 flex overflow-hidden bg-background">
+                <!-- Broadcast -->
+                <div id="wa-broadcast-view" class="wa-tab-content active flex-col h-full w-full">
+                    <div class="flex gap-2 p-2 border-b bg-surface">
+                        <button class="m-tab-btn active bg-surface-container-high px-4 py-2 rounded-md" data-target="m-contacts-view">Contacts</button>
+                        <button class="m-tab-btn hover:bg-surface-container-low px-4 py-2 rounded-md" data-target="m-campaigns-view">Campaign Editor</button>
+                        <button class="m-tab-btn hover:bg-surface-container-low px-4 py-2 rounded-md" data-target="m-queue-view">Queue & Status</button>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-4">
+                        <div id="m-contacts-view" class="m-tab-content active block">
+                            <h2 class="text-xl font-bold mb-4">Contact Management</h2>
+                            <div class="flex gap-2 mb-4">
+                                <input type="file" id="m-import-file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" style="display: none;">
+                                <button id="m-import-btn" class="bg-primary text-white px-4 py-2 rounded-md">Import</button>
+                                <button id="m-import-wa-db-btn" class="bg-[#17a2b8] text-white px-4 py-2 rounded-md">Import from DB</button>
+                                <button id="m-refresh-contacts-btn" class="border px-4 py-2 rounded-md">Refresh</button>
+                            </div>
+                            <div class="border rounded-lg overflow-y-auto max-h-[400px]">
+                                <table id="m-contacts-table" class="w-full text-left bg-surface"><thead class="bg-surface-container-low"><tr><th class="p-2">ID</th><th class="p-2">Name</th><th class="p-2">Phone</th><th class="p-2">Status</th></tr></thead><tbody id="m-contacts-tbody"></tbody></table>
+                            </div>
+                        </div>
+                        <div id="m-campaigns-view" class="m-tab-content hidden">
+                            <h2 class="text-xl font-bold mb-4">Campaign Editor</h2>
+                            <div class="flex gap-4 flex-wrap">
+                                <div class="flex-1 min-w-[300px]">
+                                    <div class="mb-4"><label class="block font-medium">Name</label><input type="text" id="m-camp-name" class="w-full border p-2 rounded"></div>
+                                    <div class="mb-4"><label class="block font-medium">Message</label><textarea id="m-camp-message" rows="4" class="w-full border p-2 rounded"></textarea></div>
+                                    <div class="mb-4"><input type="file" id="m-camp-media" style="display: none;"><button id="m-select-media-btn" class="border px-3 py-1 rounded">Select File</button><span id="m-media-path">No file</span></div>
+                                </div>
+                                <div class="flex-1 bg-surface-container-lowest border p-4 rounded-xl min-w-[300px]">
+                                    <h3 class="font-bold mb-4">Settings</h3>
+                                    <div class="mb-4"><label class="block font-medium">Delay (sec)</label><input type="number" id="m-camp-min-delay" value="10" class="border w-16"> to <input type="number" id="m-camp-max-delay" value="30" class="border w-16"></div>
+                                    <label><input type="checkbox" id="m-camp-typing" checked disabled> Typing Simulation</label>
+                                    <button id="m-camp-start-btn" class="w-full bg-primary text-white font-bold py-3 mt-4 rounded-lg">▶ Start</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="m-queue-view" class="m-tab-content hidden">
+                            <h2 class="text-xl font-bold mb-4">Queue</h2>
+                            <div class="flex gap-4 mb-4">
+                                <div class="p-2 border">Wait: <strong id="m-q-waiting">0</strong></div>
+                                <div class="p-2 border text-green-600">Success: <strong id="m-q-success">0</strong></div>
+                                <div class="p-2 border text-red-600">Failed: <strong id="m-q-failed">0</strong></div>
+                                <button id="m-refresh-queue-btn" class="border px-4 py-2">Refresh</button>
+                            </div>
+                            <div id="m-queue-current-status" class="mb-4 font-bold text-primary">Status: Idle</div>
+                            <div class="border rounded-lg overflow-y-auto max-h-[400px]">
+                                <table id="m-queue-table" class="w-full text-left bg-surface"><thead class="bg-surface-container-low"><tr><th class="p-2">ID</th><th class="p-2">Phone</th><th class="p-2">Status</th></tr></thead><tbody id="m-queue-tbody"></tbody></table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inbox -->
+                <div id="wa-inbox-view" class="wa-tab-content hidden flex-row h-full w-full">
+                    <div class="w-72 border-r bg-surface flex flex-col">
+                        <div class="p-4 border-b flex justify-between"><h3 class="font-bold">Chats</h3><button id="wa-refresh-inbox-btn" class="border px-2 rounded text-xs">Refresh</button></div>
+                        <div id="wa-chat-list" class="flex-1 overflow-y-auto p-4 text-sm text-center">Loading...</div>
+                    </div>
+                    <div class="flex-1 flex flex-col bg-surface-bright">
+                        <div class="p-4 bg-surface border-b"><h3 id="wa-active-chat-name" class="font-bold">Select a chat</h3></div>
+                        <div id="wa-chat-messages" class="flex-1 overflow-y-auto p-4 flex flex-col gap-3"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- DATA MANAGEMENT VIEW -->
+        <main id="dm-view" class="flex-1 p-4 md:p-[1.5rem] overflow-auto bg-surface-bright tab-content hidden w-full">
+            <div class="max-w-7xl mx-auto space-y-6">
+                <!-- Page Header & Actions -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-3xl font-bold text-on-surface">Data Management</h2>
+                        <p class="text-base text-on-surface-variant mt-1">Manage and filter your scraped leads.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="dm-delete-btn" class="flex items-center px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200 shadow-sm hidden">
+                            <span class="material-symbols-outlined mr-2">delete</span> Delete
+                        </button>
+                        <button class="flex items-center px-4 py-2 bg-surface border border-outline-variant text-on-surface rounded-lg hover:bg-surface-container-low transition-colors duration-200">
+                            <span class="material-symbols-outlined mr-2">filter_list</span> Filter
+                        </button>
+                        <button id="dm-export-btn" class="flex items-center px-4 py-2 bg-surface border border-outline-variant text-on-surface rounded-lg hover:bg-surface-container-low transition-colors duration-200">
+                            <span class="material-symbols-outlined mr-2">download</span> Export Excel
+                        </button>
+                        <button id="dm-view-broadcasts-btn" class="flex items-center px-4 py-2 bg-surface border border-outline-variant text-on-surface rounded-lg hover:bg-surface-container-low transition-colors duration-200">
+                            <span class="material-symbols-outlined mr-2">visibility</span> View Broadcasts
+                        </button>
+                        <button id="dm-broadcast-btn" class="flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-container transition-colors duration-200 shadow-sm">
+                            <span class="material-symbols-outlined mr-2">send</span> Select for Broadcast
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters Bar (Inline) -->
+                <div class="bg-surface border border-outline-variant rounded-xl p-4 flex flex-wrap gap-4 items-end shadow-sm">
+                    <div class="flex-1 min-w-[200px]">
+                        <label class="block text-xs font-medium text-on-surface-variant mb-1">Search Name/Company</label>
+                        <input id="dm-search-input" class="w-full border border-outline-variant rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" type="text" placeholder="Search..." />
+                    </div>
+                    <div class="w-48">
+                        <label class="block text-xs font-medium text-on-surface-variant mb-1">Source</label>
+                        <select id="dm-source-select" class="w-full border border-outline-variant rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all bg-surface">
+                            <option value="">All Sources</option>
+                            <option value="Google Maps">Google Maps</option>
+                            <option value="Directory">Directory</option>
+                            <option value="WhatsApp">WhatsApp</option>
+                        </select>
+                    </div>
+                    <div class="w-48">
+                        <label class="block text-xs font-medium text-on-surface-variant mb-1">Date Scraped</label>
+                        <select id="dm-date-select" class="w-full border border-outline-variant rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all bg-surface">
+                            <option value="">All Time</option>
+                            <option value="7">Last 7 Days</option>
+                            <option value="30">Last 30 Days</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Data Table Container -->
+                <div class="bg-surface border border-outline-variant rounded-xl overflow-hidden shadow-sm flex flex-col">
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-surface-container-low sticky top-0 z-10 border-b border-outline-variant">
+                                <tr>
+                                    <th class="p-4 w-12"><input id="dm-select-all" class="rounded border-outline-variant text-primary focus:ring-primary" type="checkbox" /></th>
+                                    <th class="p-4 text-xs font-medium text-on-surface-variant uppercase tracking-wider">Name / Company</th>
+                                    <th class="p-4 text-xs font-medium text-on-surface-variant uppercase tracking-wider">Source</th>
+                                    <th class="p-4 text-xs font-medium text-on-surface-variant uppercase tracking-wider">Contact Info</th>
+                                    <th class="p-4 text-xs font-medium text-on-surface-variant uppercase tracking-wider">Location</th>
+                                    <th class="p-4 text-xs font-medium text-on-surface-variant uppercase tracking-wider">Date Scraped</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dm-tbody" class="divide-y divide-outline-variant text-sm">
+                                <!-- Data will be populated here by renderer.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Pagination -->
+                    <div class="p-4 border-t border-outline-variant flex items-center justify-between bg-surface">
+                        <span id="dm-pagination-info" class="text-sm text-on-surface-variant">Showing 0 to 0 of 0 entries</span>
+                        <div id="dm-pagination-controls" class="flex space-x-2">
+                            <!-- Pagination buttons will be generated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Broadcast View -->
+        <section id="broadcast-view" class="tab-content hidden h-full flex flex-col pt-16 md:pt-0">
+            <!-- Header -->
+            <div class="bg-surface border-b border-outline-variant p-6 shrink-0 z-10 sticky top-0 md:static">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-primary text-xl" data-icon="campaign">campaign</span>
+                    </div>
+                    <div>
+                        <h1 class="text-headline-sm font-headline-sm font-bold text-on-surface">Broadcast Lists</h1>
+                        <p class="text-on-surface-variant text-sm">Manage your saved broadcast lists and view their contacts.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 overflow-auto flex-1 bg-surface-container-lowest">
+                <!-- Lists Table View -->
+                <div id="broadcast-lists-container" class="bg-surface rounded-xl shadow-sm border border-outline-variant overflow-hidden">
+                    <div class="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+                        <h2 class="text-title-md font-bold text-on-surface">All Lists</h2>
+                        <button id="refresh-broadcasts-btn" class="flex items-center px-3 py-1.5 bg-surface border border-outline-variant text-on-surface rounded-lg hover:bg-surface-container-low transition-colors duration-200">
+                            <span class="material-symbols-outlined text-sm mr-2">refresh</span> Refresh
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-surface-container-low text-black text-sm border-b border-outline-variant">
+                                <tr>
+                                    <th class="p-4 font-semibold">List Name</th>
+                                    <th class="p-4 font-semibold">Total Contacts</th>
+                                    <th class="p-4 font-semibold">Created At</th>
+                                    <th class="p-4 font-semibold">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="broadcast-lists-tbody" class="divide-y divide-outline-variant text-black">
+                                <!-- Data will be injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Contacts Detail View (Hidden by default) -->
+                <div id="broadcast-details-container" class="bg-surface rounded-xl shadow-sm border border-outline-variant overflow-hidden hidden">
+                    <div class="p-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+                        <div class="flex items-center gap-3">
+                            <button id="back-to-broadcasts-btn" class="flex items-center justify-center w-8 h-8 rounded-full hover:bg-surface-container-high transition-colors">
+                                <span class="material-symbols-outlined">arrow_back</span>
+                            </button>
+                            <h2 id="broadcast-detail-title" class="text-title-md font-bold text-on-surface">List Details</h2>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-surface-container-low text-black text-sm border-b border-outline-variant">
+                                <tr>
+                                    <th class="p-4 font-semibold">Name</th>
+                                    <th class="p-4 font-semibold">Phone</th>
+                                    <th class="p-4 font-semibold">Email</th>
+                                    <th class="p-4 font-semibold">Source</th>
+                                </tr>
+                            </thead>
+                            <tbody id="broadcast-details-tbody" class="divide-y divide-outline-variant text-black">
+                                <!-- Details injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Database Modal -->
+        <div id="db-modal" class="fixed z-[1000] inset-0 bg-black/50 flex items-center justify-center" style="display: none;">
+            <div class="bg-surface m-auto p-6 border border-outline-variant w-11/12 max-w-5xl max-h-[80vh] rounded-xl flex flex-col shadow-2xl">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 id="db-modal-title" class="text-xl font-bold">Database Viewer</h2>
+                    <button id="close-db-modal" class="text-2xl font-bold">&times;</button>
+                </div>
+                <div class="overflow-auto flex-1">
+                    <table class="w-full text-left border-collapse">
+                        <thead id="db-results-thead" class="bg-surface-container-low sticky top-0"></thead>
+                        <tbody id="db-results-tbody" class="divide-y divide-outline-variant"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Broadcast Modal -->
+        <div id="broadcast-modal" class="fixed z-[1000] inset-0 bg-black/50 flex items-center justify-center" style="display: none;">
+            <div class="bg-surface p-6 rounded-xl shadow-2xl w-full max-w-md border border-outline-variant">
+                <h2 class="text-xl font-bold text-on-surface mb-2">Save Broadcast List</h2>
+                <p class="text-sm text-on-surface-variant mb-4">Enter a name for this broadcast list. It will be saved to your database.</p>
+                <input type="text" id="broadcast-name-input" class="w-full border border-outline-variant rounded-lg px-4 py-2 mb-4 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all bg-surface" placeholder="e.g. Leads August 2026">
+                <div class="flex justify-end space-x-3">
+                    <button id="cancel-broadcast-btn" class="px-4 py-2 border border-outline-variant rounded-lg text-on-surface hover:bg-surface-container-low transition-colors duration-200">Cancel</button>
+                    <button id="save-broadcast-btn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-container transition-colors duration-200">Save List</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="layout.js"></script>
+    <script src="renderer.js"></script>
+</body>
+</html>

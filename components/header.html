@@ -1,0 +1,31 @@
+<header class="docked full-width top-0 bg-surface dark:bg-background flex justify-between items-center h-16 px-gutter border-b border-outline-variant z-40 sticky top-0">
+    <div class="flex items-center gap-4">
+        <button class="md:hidden text-on-surface hover:bg-surface-container-low p-2 rounded-lg transition-all active:opacity-80">
+            <span class="material-symbols-outlined" data-icon="menu">menu</span>
+        </button>
+        <div class="flex items-center bg-surface-container-low rounded-lg px-3 py-1.5 focus-within:ring-2 focus-within:ring-primary focus-within:ring-opacity-20 transition-all border border-outline-variant/30">
+            <span class="material-symbols-outlined text-on-surface-variant mr-2 text-sm" data-icon="search">search</span>
+            <input class="bg-transparent border-none focus:ring-0 text-sm w-48 text-on-surface outline-none placeholder:text-on-surface-variant" placeholder="Search tasks..." type="text" />
+        </div>
+    </div>
+    <div class="flex items-center gap-6">
+        <nav class="hidden lg:flex items-center gap-6" id="top-nav-menu">
+            <button class="text-primary font-bold border-b-2 border-primary pb-1 hover:bg-surface-container-low transition-all active:opacity-80 text-sm tab-nav-btn" data-target="scraper-view">Scraper Tool</button>
+            <button class="text-on-surface-variant hover:bg-surface-container-low transition-all py-1 px-2 rounded-md active:opacity-80 text-sm tab-nav-btn" data-target="cf-view">Contacts</button>
+            <button class="text-on-surface-variant hover:bg-surface-container-low transition-all py-1 px-2 rounded-md active:opacity-80 text-sm tab-nav-btn" data-target="wa-view">WhatsApp</button>
+        </nav>
+        <div class="flex items-center gap-3 border-l border-outline-variant/50 pl-6 ml-2">
+            <button class="text-on-surface-variant hover:bg-surface-container-low p-1.5 rounded-full transition-all active:opacity-80 relative">
+                <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+                <span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
+            </button>
+            <button class="text-on-surface-variant hover:bg-surface-container-low p-1.5 rounded-full transition-all active:opacity-80">
+                <span class="material-symbols-outlined" data-icon="help">help</span>
+            </button>
+            <button class="bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1.5 rounded-md font-medium transition-all active:opacity-80 text-sm ml-2 border border-primary/20">
+                Upgrade
+            </button>
+            <img alt="User Avatar" class="w-8 h-8 rounded-full object-cover ml-2 border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcbzLWaHF5tUDe9y1ajfs3MK9Zys_aNpySCQh148o1gilPcnC6v0wR_P74xSYz4RjRZP5M6UbEV5br5BPerQpRDyoT7bmdOIUOhdp0sArqVkFQfBjMRX9LI8Tc5THx9oYctCRI35L34Z0Xs8G9C13H4zpsOJjNtc4mLWxbKrnZORbSB0aV0r1izC4ZGe2zpCmorO0kwjgp8iq8-q2XLi-S7XwVFGKupyCBxG50SeqcSAFA5od-P94_UA" />
+        </div>
+    </div>
+</header>

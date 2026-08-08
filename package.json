@@ -1,0 +1,30 @@
+{
+  "name": "scrapemaps",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "csv-writer": "^1.6.0",
+    "electron": "^43.3.0",
+    "playwright": "^1.62.1",
+    "xlsx": "^0.18.5"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc14",
+    "axios": "^1.19.0",
+    "cheerio": "^1.2.0",
+    "google-it": "^1.6.4",
+    "googlethis": "^1.8.0",
+    "mime-types": "^3.0.2",
+    "pino": "^10.3.1",
+    "qrcode": "^1.5.4",
+    "sqlite3": "^6.0.1"
+  }
+}
