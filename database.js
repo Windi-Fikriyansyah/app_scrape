@@ -75,7 +75,11 @@ function saveData(type, data) {
             db.run('BEGIN TRANSACTION');
 
             if (type === 'maps') {
-                stmt = db.prepare(`INSERT INTO maps_data (name, rating, phone, category, address, website, email, gps_coordinates) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
+                stmt = db.prepare(`INSERT INTO maps_data (name, rating, phone, category, address, website, email, gps_coordinates) 
+                    SELECT ?, ?, ?, ?, ?, ?, ?, ?
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM maps_data WHERE phone = ? AND phone != ''
+                    )`);
                 data.forEach(item => {
                     stmt.run([
                         item.title || item.name || '',
@@ -85,26 +89,55 @@ function saveData(type, data) {
                         item.address || '',
                         item.website || '',
                         item.email || '',
-                        item.gps_coordinates ? JSON.stringify(item.gps_coordinates) : (item.gps_coordinates || '')
+                        JSON.stringify(item.gps_coordinates || {}),
+                        item.phone || ''
                     ]);
                 });
             } else if (type === 'contact') {
-                stmt = db.prepare(`INSERT INTO contact_data (website, email, phone, socials, address) VALUES (?, ?, ?, ?, ?)`);
+                stmt = db.prepare(`INSERT INTO contact_data (website, email, phone, socials, address) 
+                    SELECT ?, ?, ?, ?, ?
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM contact_data WHERE (phone = ? AND phone != '') OR (email = ? AND email != '')
+                    )`);
                 data.forEach(item => {
                     stmt.run([
                         item.website || '',
                         item.email || '',
                         item.phone || '',
                         item.socials || '',
-                        item.address || ''
+                        item.address || '',
+                        item.phone || '',
+                        item.email || ''
                     ]);
                 });
             } else if (type === 'whatsapp') {
-                stmt = db.prepare(`INSERT INTO whatsapp_data (phone_number_jid, is_admin) VALUES (?, ?)`);
+                stmt = db.prepare(`INSERT INTO whatsapp_data (phone_number_jid, is_admin) 
+                    SELECT ?, ?
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM whatsapp_data WHERE phone_number_jid = ?
+                    )`);
                 data.forEach(item => {
                     stmt.run([
                         item.phone || '', // Using item.phone because that's where JID is stored in frontend logic
-                        item.admin || ''
+                        item.admin || '',
+                        item.phone || ''
+                    ]);
+                });
+            } else if (type === 'social') {
+                stmt = db.prepare(`INSERT INTO contact_data (website, email, phone, socials, address) 
+                    SELECT ?, ?, ?, ?, ?
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM contact_data WHERE (phone = ? AND phone != '') OR (email = ? AND email != '')
+                    )`);
+                data.forEach(item => {
+                    stmt.run([
+                        item.platform || '',
+                        item.email || '',
+                        item.phone || '',
+                        item.keyword || '',
+                        '', // address
+                        item.phone || '',
+                        item.email || ''
                     ]);
                 });
             } else {

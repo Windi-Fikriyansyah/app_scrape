@@ -173,6 +173,23 @@ ipcMain.on('stop-contact-finder', (event) => {
 });
 
 // ==========================================
+// SOCIAL SCRAPER IPC
+// ==========================================
+const socialScraper = require('./social_scraper');
+
+ipcMain.on('start-social-scraper', async (event, options) => {
+    try {
+        await socialScraper.start(options, event.sender);
+    } catch (error) {
+        event.sender.send('social-error', error.message);
+    }
+});
+
+ipcMain.on('stop-social-scraper', (event) => {
+    socialScraper.stop();
+});
+
+// ==========================================
 // WHATSAPP SCRAPER IPC
 // ==========================================
 const whatsappScraper = require('./whatsapp_scraper');

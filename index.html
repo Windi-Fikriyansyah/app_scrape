@@ -138,6 +138,13 @@
                                         <div class="text-xs font-medium">Contact Finder</div>
                                     </div>
                                 </label>
+                                <label class="cursor-pointer">
+                                    <input class="peer sr-only" name="source" type="radio" value="social"/>
+                                    <div class="p-3 border border-outline-variant rounded-lg text-center hover:bg-surface-container-low peer-checked:border-primary peer-checked:bg-primary/5 transition-all">
+                                        <span class="material-symbols-outlined text-secondary mb-1">public</span>
+                                        <div class="text-xs font-medium">Social Media</div>
+                                    </div>
+                                </label>
                             </div>
                         </div>
 
@@ -198,6 +205,35 @@
                             </div>
                         </div>
 
+                        <!-- Social Inputs -->
+                        <div id="social-inputs" class="space-y-5 hidden">
+                            <div>
+                                <label class="block text-sm font-medium mb-1" for="social-platform">Platform</label>
+                                <select id="social-platform" class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2 text-sm focus:border-primary focus:ring-2 outline-none">
+                                    <option value="Facebook">Facebook</option>
+                                    <option value="Instagram">Instagram</option>
+                                    <option value="LinkedIn">LinkedIn</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1" for="social-keyword">Keyword</label>
+                                <input id="social-keyword" class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2 text-sm focus:border-primary focus:ring-2 outline-none" placeholder="e.g. Bengkel" type="text" value="Bengkel"/>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-sm font-medium mb-1" for="social-country-code">Country Code</label>
+                                    <div class="relative">
+                                        <span class="absolute left-3 top-2.5 text-on-surface-variant/60 text-sm">+</span>
+                                        <input id="social-country-code" class="w-full bg-surface border border-outline-variant rounded-lg pl-7 pr-4 py-2 text-sm focus:border-primary focus:ring-2 outline-none" placeholder="62" type="text" value="62"/>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-1" for="social-limit">Page Limit</label>
+                                    <input id="social-limit" class="w-full bg-surface border border-outline-variant rounded-lg px-4 py-2 text-sm focus:border-primary focus:ring-2 outline-none" type="number" value="5" min="1" max="20"/>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Action Buttons -->
                         <div class="pt-2">
                             <div id="maps-actions" class="flex gap-2">
@@ -218,6 +254,14 @@
                                     <span class="material-symbols-outlined text-sm">play_arrow</span> Find Contacts
                                 </button>
                                 <button id="cf-stop-btn" class="bg-error hover:bg-red-700 text-white font-medium px-4 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50" type="button" disabled>
+                                    <span class="material-symbols-outlined text-sm">stop</span> Stop
+                                </button>
+                            </div>
+                            <div id="social-actions" class="hidden flex gap-2">
+                                <button id="social-start-btn" class="flex-1 bg-primary hover:bg-primary-fixed-variant text-white font-medium py-3 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50" type="button">
+                                    <span class="material-symbols-outlined text-sm">play_arrow</span> Start Social Scrape
+                                </button>
+                                <button id="social-stop-btn" class="bg-error hover:bg-red-700 text-white font-medium px-4 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50" type="button" disabled>
                                     <span class="material-symbols-outlined text-sm">stop</span> Stop
                                 </button>
                             </div>
@@ -260,6 +304,15 @@
                         <button id="cf-save-db" class="w-full bg-[#28a745] hover:bg-green-600 text-white font-medium py-2 rounded-lg mb-2 disabled:opacity-50" disabled>Save to DB</button>
                         <button id="view-db-contact" class="w-full bg-surface-container-high text-on-surface font-medium py-2 border rounded-lg">View CF DB</button>
                     </div>
+
+                    <div id="social-export-btns" class="hidden">
+                        <div class="grid grid-cols-3 gap-2 mb-3">
+                            <button id="social-export-excel" class="text-xs py-2 border rounded hover:bg-surface-container-low disabled:opacity-50" disabled>Excel</button>
+                            <button id="social-export-csv" class="text-xs py-2 border rounded hover:bg-surface-container-low disabled:opacity-50" disabled>CSV</button>
+                            <button id="social-export-json" class="text-xs py-2 border rounded hover:bg-surface-container-low disabled:opacity-50" disabled>JSON</button>
+                        </div>
+                        <button id="social-save-db" class="w-full bg-[#28a745] hover:bg-green-600 text-white font-medium py-2 rounded-lg mb-2 disabled:opacity-50" disabled>Save to Contacts DB</button>
+                    </div>
                 </div>
             </div>
 
@@ -279,12 +332,14 @@
                                     <p id="status-text" class="text-lg font-semibold">Ready</p>
                                     <p id="wa-status-text" class="text-lg font-semibold hidden">Ready</p>
                                     <p id="cf-status-text" class="text-lg font-semibold hidden">Ready</p>
+                                    <p id="social-status-text" class="text-lg font-semibold hidden">Ready</p>
                                 </div>
                             </div>
                         </div>
                         <div class="absolute bottom-0 left-0 h-1 bg-surface-variant w-full">
                             <div id="progress-bar" class="h-full bg-primary transition-all duration-300" style="width: 0%;"></div>
                             <div id="cf-progress-bar" class="h-full bg-tertiary transition-all duration-300 hidden" style="width: 0%;"></div>
+                            <div id="social-progress-bar" class="h-full bg-secondary transition-all duration-300 hidden" style="width: 0%;"></div>
                         </div>
                     </div>
                     <div class="bg-surface rounded-xl border p-4 shadow-sm flex items-center gap-4">
@@ -296,12 +351,14 @@
                             <p id="total-count" class="text-lg font-semibold mt-0.5">0</p>
                             <p id="wa-result-count" class="text-lg font-semibold mt-0.5 hidden">0</p>
                             <p id="cf-total-count" class="text-lg font-semibold mt-0.5 hidden">0</p>
+                            <p id="social-total-count" class="text-lg font-semibold mt-0.5 hidden">0</p>
                         </div>
                     </div>
                     <div class="bg-surface rounded-xl border p-4 shadow-sm flex flex-col justify-center">
-                        <p class="text-xs font-medium uppercase tracking-wider mb-1">Current Action <span id="progress-percentage" class="float-right font-bold text-primary">0%</span><span id="cf-progress-percentage" class="float-right font-bold text-tertiary hidden">0%</span></p>
+                        <p class="text-xs font-medium uppercase tracking-wider mb-1">Current Action <span id="progress-percentage" class="float-right font-bold text-primary">0%</span><span id="cf-progress-percentage" class="float-right font-bold text-tertiary hidden">0%</span><span id="social-progress-percentage" class="float-right font-bold text-secondary hidden">0%</span></p>
                         <p id="current-action" class="text-sm font-semibold truncate">Waiting for start...</p>
                         <p id="cf-current-action" class="text-sm font-semibold truncate hidden">Waiting...</p>
+                        <p id="social-current-action" class="text-sm font-semibold truncate hidden">Waiting...</p>
                     </div>
                 </div>
 
@@ -340,6 +397,15 @@
                         <table id="cf-results-table" class="w-full text-left">
                             <thead class="bg-[#0F172A] text-gray-400 sticky top-0 z-10 shadow-md">
                                 <tr><th>Website</th><th>Email</th><th>Phone</th><th>Socials</th><th>Address</th></tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+
+                    <div id="social-table-wrapper" class="flex-1 bg-[#1E293B] text-[#E2E8F0] text-[13px] overflow-y-auto custom-scrollbar relative hidden">
+                        <table id="social-results-table" class="w-full text-left">
+                            <thead class="bg-[#0F172A] text-gray-400 sticky top-0 z-10 shadow-md">
+                                <tr><th>No</th><th>Platform</th><th>Keyword</th><th>Phone</th><th>Email</th></tr>
                             </thead>
                             <tbody></tbody>
                         </table>

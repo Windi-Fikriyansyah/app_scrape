@@ -57,6 +57,17 @@ const sourceSections = {
         progress: document.getElementById('cf-progress-percentage'),
         progressBar: document.getElementById('cf-progress-bar'),
         action: document.getElementById('cf-current-action')
+    },
+    social: {
+        inputs: document.getElementById('social-inputs'),
+        actions: document.getElementById('social-actions'),
+        exports: document.getElementById('social-export-btns'),
+        tableWrapper: document.getElementById('social-table-wrapper'),
+        status: document.getElementById('social-status-text'),
+        count: document.getElementById('social-total-count'),
+        progress: document.getElementById('social-progress-percentage'),
+        progressBar: document.getElementById('social-progress-bar'),
+        action: document.getElementById('social-current-action')
     }
 };
 
@@ -518,8 +529,10 @@ ipcRenderer.on('save-db-success', (event, count) => {
     alert(`Successfully saved ${count} records to database.sqlite!`);
     // Restore button states
     if (saveDbBtn) { saveDbBtn.innerText = 'Save to SQLite DB'; saveDbBtn.disabled = false; }
-    if (cfSaveDbBtn) { cfSaveDbBtn.innerText = 'Save to SQLite DB'; cfSaveDbBtn.disabled = false; }
+    if (cfSaveDbBtn) { cfSaveDbBtn.innerText = 'Save to DB'; cfSaveDbBtn.disabled = false; }
     if (waSaveDbBtn) { waSaveDbBtn.innerText = 'Save to SQLite DB'; waSaveDbBtn.disabled = false; }
+    const socialSaveBtn = document.getElementById('social-save-db');
+    if (socialSaveBtn) { socialSaveBtn.innerText = 'Save to Contacts DB'; socialSaveBtn.disabled = false; }
 });
 
 ipcRenderer.on('save-db-error', (event, msg) => {
@@ -527,6 +540,9 @@ ipcRenderer.on('save-db-error', (event, msg) => {
     // Restore button states
     if (saveDbBtn) { saveDbBtn.innerText = 'Save to SQLite DB'; saveDbBtn.disabled = false; }
     if (waSaveDbBtn) { waSaveDbBtn.innerText = 'Save to SQLite DB'; waSaveDbBtn.disabled = false; }
+    if (cfSaveDbBtn) { cfSaveDbBtn.innerText = 'Save to DB'; cfSaveDbBtn.disabled = false; }
+    const socialSaveBtn = document.getElementById('social-save-db');
+    if (socialSaveBtn) { socialSaveBtn.innerText = 'Save to Contacts DB'; socialSaveBtn.disabled = false; }
 });
 
 // ==========================================
@@ -913,6 +929,7 @@ function renderDmTable(page) {
         if (item.source === 'Google Maps') sourceClass = 'bg-blue-500/20 text-blue-600';
         else if (item.source === 'WhatsApp') sourceClass = 'bg-green-500/20 text-green-600';
         else if (item.source === 'Directory') sourceClass = 'bg-purple-500/20 text-purple-600';
+        else if (item.source === 'Social Media') sourceClass = 'bg-pink-500/20 text-pink-600';
         
         tr.innerHTML = `
             <td class="p-4"><input class="dm-row-checkbox rounded border-outline-variant text-primary focus:ring-primary" type="checkbox" value="${item.id}" data-source="${item.source}" /></td>
@@ -1015,14 +1032,19 @@ ipcRenderer.on('fetch-all-dm-success', (event, { maps, contact, whatsapp }) => {
     
     if (contact) {
         contact.forEach(c => {
+            const websiteLower = (c.website || '').toLowerCase();
+            const isSocial = websiteLower.includes('facebook') || websiteLower.includes('instagram') || websiteLower.includes('linkedin');
+            const compName = isSocial ? 'Social Scraper' : 'Contact Finder';
+            const srcName = isSocial ? 'Social Media' : 'Directory';
+            
             combined.push({
                 id: c.id,
                 name: c.website || 'Unknown Site',
-                company: 'Contact Finder',
-                source: 'Directory',
+                company: compName,
+                source: srcName,
                 email: c.email || '',
                 phone: c.phone || '',
-                location: c.address || '',
+                location: c.address || (isSocial ? c.socials : ''),
                 date: c.timestamp || ''
             });
         });
@@ -1269,3 +1291,111 @@ document.addEventListener('click', (e) => {
         ipcRenderer.send('fetch-all-dm-data');
     }
 });
+
+// ==========================================
+// Social Media Scraper Logic
+// ==========================================
+let socialScrapedData = [];
+const socialPlatform = document.getElementById('social-platform');
+const socialKeyword = document.getElementById('social-keyword');
+const socialCountryCode = document.getElementById('social-country-code');
+const socialLimit = document.getElementById('social-limit');
+const socialStartBtn = document.getElementById('social-start-btn');
+const socialStopBtn = document.getElementById('social-stop-btn');
+const socialResultsTableBody = document.querySelector('#social-results-table tbody');
+const socialSaveDbBtn = document.getElementById('social-save-db');
+const socialExportExcel = document.getElementById('social-export-excel');
+const socialExportCsv = document.getElementById('social-export-csv');
+const socialExportJson = document.getElementById('social-export-json');
+
+socialStartBtn?.addEventListener('click', () => {
+    const platform = socialPlatform.value;
+    const keyword = socialKeyword.value.trim();
+    const countryCode = socialCountryCode.value.trim();
+    const limit = parseInt(socialLimit.value) || 5;
+
+    if (!keyword || !countryCode) {
+        alert('Keyword and Country Code are required!');
+        return;
+    }
+
+    socialScrapedData = [];
+    socialResultsTableBody.innerHTML = '';
+    document.getElementById('social-total-count').innerText = '0';
+    document.getElementById('social-progress-bar').style.width = '0%';
+    document.getElementById('social-progress-percentage').innerText = '0%';
+    document.getElementById('social-status-text').innerText = 'Scraping...';
+    document.getElementById('social-current-action').innerText = 'Starting browser...';
+
+    socialStartBtn.disabled = true;
+    socialStopBtn.disabled = false;
+    socialSaveDbBtn.disabled = true;
+    socialExportExcel.disabled = true;
+    socialExportCsv.disabled = true;
+    socialExportJson.disabled = true;
+
+    ipcRenderer.send('start-social-scraper', { platform, keyword, countryCode, limit });
+});
+
+socialStopBtn?.addEventListener('click', () => {
+    ipcRenderer.send('stop-social-scraper');
+    socialStopBtn.disabled = true;
+});
+
+ipcRenderer.on('social-log', (event, msg) => {
+    document.getElementById('social-current-action').innerText = msg;
+});
+
+ipcRenderer.on('social-progress', (event, data) => {
+    const percentage = Math.round((data.current / data.total) * 100);
+    document.getElementById('social-progress-bar').style.width = `${percentage}%`;
+    document.getElementById('social-progress-percentage').innerText = `${percentage}%`;
+});
+
+ipcRenderer.on('social-result', (event, item) => {
+    socialScrapedData.push(item);
+    document.getElementById('social-total-count').innerText = socialScrapedData.length;
+
+    const row = document.createElement('tr');
+    row.innerHTML = `
+        <td>${item.no}</td>
+        <td>${item.platform}</td>
+        <td>${item.keyword}</td>
+        <td>${item.phone || '-'}</td>
+        <td>${item.email || '-'}</td>
+    `;
+    if(socialResultsTableBody) socialResultsTableBody.insertBefore(row, socialResultsTableBody.firstChild);
+});
+
+ipcRenderer.on('social-done', () => {
+    document.getElementById('social-status-text').innerText = 'Completed';
+    document.getElementById('social-current-action').innerText = 'Idle';
+    socialStartBtn.disabled = false;
+    socialStopBtn.disabled = true;
+
+    if (socialScrapedData.length > 0) {
+        socialSaveDbBtn.disabled = false;
+        socialExportExcel.disabled = false;
+        socialExportCsv.disabled = false;
+        socialExportJson.disabled = false;
+    }
+});
+
+ipcRenderer.on('social-error', (event, errorMsg) => {
+    document.getElementById('social-status-text').innerText = 'Error';
+    document.getElementById('social-current-action').innerText = errorMsg;
+    socialStartBtn.disabled = false;
+    socialStopBtn.disabled = true;
+    alert(`Error: ${errorMsg}`);
+});
+
+socialSaveDbBtn?.addEventListener('click', () => {
+    socialSaveDbBtn.disabled = true;
+    socialSaveDbBtn.innerText = 'Saving...';
+    ipcRenderer.send('save-to-db', { type: 'social', data: socialScrapedData });
+});
+
+socialExportExcel?.addEventListener('click', () => ipcRenderer.send('export-data', { format: 'excel', data: socialScrapedData, type: 'social' }));
+socialExportCsv?.addEventListener('click', () => ipcRenderer.send('export-data', { format: 'csv', data: socialScrapedData, type: 'social' }));
+socialExportJson?.addEventListener('click', () => ipcRenderer.send('export-data', { format: 'json', data: socialScrapedData, type: 'social' }));
+
